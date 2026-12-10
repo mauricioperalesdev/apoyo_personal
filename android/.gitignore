@@ -1,0 +1,27 @@
+gradle-wrapper.jar
+/.gradle
+/captures/
+/gradlew
+/gradlew.bat
+/local.properties
+GeneratedPluginRegistrant.java
+.cxx/
+
+# Remember to never publicly share your keystore.
+# See https://flutter.dev/to/reference-keystore
+key.properties
+**/*.keystore
+**/*.jks
+# Dependencias de Firebase Functions
+/functions/node_modules/
+
+# Archivos temporales
+desktop.ini
+**/ephemeral/
+
+# Archivos de entorno y credenciales
+.env
+.env.*
+!.env.example
+serviceAccountKey.json
+*-service-account*.json
