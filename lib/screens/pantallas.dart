@@ -2378,7 +2378,6 @@ class ConfiguracionPantalla extends StatelessWidget {
       titulo: 'Más',
       nav: true,
       hijos: [
-        item('Mi cuenta', '', Icons.person_outline),
 
         InkWell(
           onTap: () {
@@ -2415,23 +2414,11 @@ class ConfiguracionPantalla extends StatelessWidget {
           ),
         ),
 
-        item(
-          'Notificaciones',
-          '',
-          Icons.notifications_none,
-        ),
+        
 
-        item(
-          'Modo oscuro',
-          '',
-          Icons.dark_mode_outlined,
-        ),
+        
 
-        item(
-          'Acerca de la app',
-          '',
-          Icons.info_outline,
-        ),
+        
 
         FutureBuilder<bool>(
           future: esCuentaAdministradora(),
