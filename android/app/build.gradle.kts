@@ -27,7 +27,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.apoyopersonal.app"
+        applicationId = "com.apoyopersonal.app.v2"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

@@ -4,16 +4,6 @@ import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, kIsWeb, TargetPlatform;
 
-/// Default [FirebaseOptions] for use with your Firebase apps.
-///
-/// Example:
-/// ```dart
-/// import 'firebase_options.dart';
-/// // ...
-/// await Firebase.initializeApp(
-///   options: DefaultFirebaseOptions.currentPlatform,
-/// );
-/// ```
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
@@ -52,11 +42,12 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyD2ROzKKeHKHSVV_N8Hgo_wJgfadURFeqA',
-    appId: '1:571207328888:android:79ac929bbd26ddda85798d',
+    appId: '1:571207328888:android:3df62ee2fc43679e85798d',
     messagingSenderId: '571207328888',
     projectId: 'apoyo-personal',
     storageBucket: 'apoyo-personal.firebasestorage.app',
   );
+
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyBYA6-EtnbQNpL6RECtj9hbshTezSWvNSU',
     appId: '1:571207328888:ios:69b8e97a4875f2df85798d',

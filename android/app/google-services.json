@@ -26,6 +26,25 @@
     },
     {
       "client_info": {
+        "mobilesdk_app_id": "1:571207328888:android:3df62ee2fc43679e85798d",
+        "android_client_info": {
+          "package_name": "com.apoyopersonal.app.v2"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD2ROzKKeHKHSVV_N8Hgo_wJgfadURFeqA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
         "mobilesdk_app_id": "1:571207328888:android:79ac929bbd26ddda85798d",
         "android_client_info": {
           "package_name": "com.example.apoyo_personal"
