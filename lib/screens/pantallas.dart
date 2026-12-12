@@ -1844,18 +1844,61 @@ class HistorialPantalla extends StatelessWidget {
 class SustanciasPantalla extends StatelessWidget {
   const SustanciasPantalla({super.key});
 
+  Widget categoria(
+    BuildContext context,
+    String nombre,
+    String descripcion,
+    IconData icono,
+  ) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => DetalleSustanciaPantalla(
+              sustancia: nombre,
+              icono: icono,
+            ),
+          ),
+        );
+      },
+      child: item(nombre, descripcion, icono),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Marco(
       titulo: 'Sustancias',
       nav: true,
       hijos: [
-        item('Alcohol', '', Icons.local_bar),
-        item('Tabaco', '', Icons.smoking_rooms),
-        item('Marihuana', '', Icons.eco),
-        item('Cocaína', '', Icons.science),
-        item('Metanfetaminas', '', Icons.warning_amber),
-        item('Otras sustancias', '', Icons.medication),
+        const Text(
+          'Conoce los efectos y riesgos para tu salud.',
+          style: TextStyle(
+            fontSize: 15,
+            color: Colors.black54,
+          ),
+        ),
+        const SizedBox(height: 18),
+
+        categoria(context, 'Alcohol',
+          'Efectos y riesgos para la salud', Icons.local_bar),
+
+        categoria(context, 'Tabaco',
+          'Consecuencias del consumo', Icons.smoking_rooms),
+
+        categoria(context, 'Marihuana',
+          'Información y prevención', Icons.eco),
+
+        categoria(context, 'Cocaína',
+          'Riesgos físicos y psicológicos', Icons.science),
+
+        categoria(context, 'Metanfetaminas',
+          'Consecuencias y riesgos', Icons.warning_amber),
+
+        categoria(context, 'Otras sustancias',
+          'Información y prevención', Icons.medication),
       ],
     );
   }
@@ -1863,64 +1906,51 @@ class SustanciasPantalla extends StatelessWidget {
 
 // 11. DETALLE DE SUSTANCIA
 class DetalleSustanciaPantalla extends StatelessWidget {
-  const DetalleSustanciaPantalla({super.key});
+  final String sustancia;
+  final IconData icono;
+
+  const DetalleSustanciaPantalla({
+    super.key,
+    this.sustancia = 'Alcohol',
+    this.icono = Icons.local_bar,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Marco(
-      titulo: 'Alcohol',
+      titulo: sustancia,
       hijos: [
-        const Center(
-          child: Icon(
-            Icons.local_bar,
-            color: Colors.amber,
-            size: 55,
+        Container(
+          height: 180,
+          decoration: BoxDecoration(
+            color: lila,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Center(
+            child: Icon(
+              icono,
+              color: verde,
+              size: 80,
+            ),
           ),
         ),
+
+        const SizedBox(height: 24),
+
+        Text(
+          sustancia,
+          style: const TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.bold,
+            color: verde,
+          ),
+        ),
+
         const SizedBox(height: 12),
+
         const Text(
-          'Descripción',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        const Text(
-          'El alcohol es una sustancia psicoactiva '
-          'que afecta al sistema nervioso central.',
-        ),
-        const SizedBox(height: 22),
-        const Text(
-          'Efectos a corto plazo',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        const Text(
-          '• Relajación\n'
-          '• Desinhibición\n'
-          '• Dificultad para coordinar movimientos',
-        ),
-        const SizedBox(height: 22),
-        const Text(
-          'Efectos a largo plazo',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        const Text(
-          '• Daño al hígado\n'
-          '• Problemas de memoria\n'
-          '• Dependencia',
-        ),
-        const SizedBox(height: 22),
-        item(
-          'Riesgos',
-          'Ver información',
-          Icons.warning_amber,
-        ),
-        item(
-          'Señales de dependencia',
-          'Ver información',
-          Icons.info_outline,
-        ),
-        item(
-          'Recursos de ayuda',
-          'Ver información',
-          Icons.support_agent,
+          'Información educativa y preventiva.',
+          style: TextStyle(fontSize: 16),
         ),
       ],
     );
