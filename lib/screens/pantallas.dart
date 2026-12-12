@@ -16,6 +16,7 @@ import '../data/otras_sustancias_data.dart';
 import 'otras_sustancias.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../data/fuentes_data.dart';
+import 'emergencias.dart';
 // COLORES
 const verde = Color(0xFF21452C);
 const lila = Color(0xFFEEEafa);
@@ -2243,12 +2244,49 @@ final info = sustanciasData[sustancia] ??
           Icons.psychology_outlined,
         ),
 
-        seccion(
+                seccion(
           'Señales de emergencia',
           info.senalesEmergencia,
           Icons.emergency_outlined,
           color: Colors.red.shade700,
         ),
+
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton.icon(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) =>
+                      const EmergenciasPantalla(),
+                ),
+              );
+            },
+            icon: const Icon(Icons.emergency_outlined),
+            label: const Text(
+              '¿Qué hacer ante una emergencia?',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red.shade700,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(
+                vertical: 16,
+                horizontal: 12,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+          ),
+        ),
+
+        const SizedBox(height: 20),
 
         seccion(
           'Recomendaciones',
