@@ -27,6 +27,7 @@ class SustanciaInfo {
 const Map<String, SustanciaInfo> sustanciasData = {
   'Alcohol': SustanciaInfo(
     nombre: 'Alcohol',
+    imagen: 'assets/images/sustancias/alcohol.png',
 
     descripcion:
         'Es una sustancia psicoactiva que afecta al sistema '
@@ -85,8 +86,9 @@ const Map<String, SustanciaInfo> sustanciasData = {
           'y el Alcoholismo (NIAAA).',
     ],
   ),
-    'Tabaco': SustanciaInfo(
+  'Tabaco': SustanciaInfo(
     nombre: 'Tabaco',
+    imagen: 'assets/images/sustancias/tabaco.png',
 
     descripcion:
         'El tabaco contiene nicotina, una sustancia que '
@@ -143,8 +145,9 @@ const Map<String, SustanciaInfo> sustanciasData = {
           'de Enfermedades (CDC).',
     ],
   ),
-    'Marihuana': SustanciaInfo(
+  'Marihuana': SustanciaInfo(
     nombre: 'Marihuana',
+    imagen: 'assets/images/sustancias/marihuana.png',
 
     descripcion:
         'También conocida como cannabis, es una sustancia '
@@ -204,8 +207,9 @@ const Map<String, SustanciaInfo> sustanciasData = {
           'de Enfermedades (CDC).',
     ],
   ),
-    'Cocaína': SustanciaInfo(
+  'Cocaína': SustanciaInfo(
     nombre: 'Cocaína',
+    imagen: 'assets/images/sustancias/cocaina.png',
 
     descripcion:
         'Es una sustancia estimulante que afecta al sistema '
@@ -265,8 +269,9 @@ const Map<String, SustanciaInfo> sustanciasData = {
       'MedlinePlus.',
     ],
   ),
-    'Metanfetaminas': SustanciaInfo(
+  'Metanfetaminas': SustanciaInfo(
     nombre: 'Metanfetaminas',
+    imagen: 'assets/images/sustancias/metanfetaminas.png',
 
     descripcion:
         'Son sustancias estimulantes que afectan al sistema '
@@ -328,7 +333,7 @@ const Map<String, SustanciaInfo> sustanciasData = {
       'MedlinePlus.',
     ],
   ),
-    'Otras sustancias': SustanciaInfo(
+  'Otras sustancias': SustanciaInfo(
     nombre: 'Otras sustancias',
 
     descripcion:

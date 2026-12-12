@@ -14,7 +14,6 @@ Future<void> main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-
   runApp(const ApoyoPersonal());
 }
 
@@ -36,19 +35,63 @@ class ApoyoPersonal extends StatelessWidget {
     );
   }
 }
-class PantallaInicial extends StatelessWidget {
+
+class PantallaInicial extends StatefulWidget {
   const PantallaInicial({super.key});
+
+  @override
+  State<PantallaInicial> createState() =>
+      _PantallaInicialState();
+}
+
+class _PantallaInicialState extends State<PantallaInicial> {
+  late final Stream<User?> _estadoAutenticacion;
+
+  Future<void>? _cargaDatos;
+  String? _uidActual;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _estadoAutenticacion =
+        FirebaseAuth.instance.authStateChanges();
+  }
+
+  Future<void> _prepararEspacio(String? uid) {
+    if (_cargaDatos == null || _uidActual != uid) {
+      _uidActual = uid;
+      _cargaDatos = objetivosServicio.cambiarEspacio(uid);
+    }
+
+    return _cargaDatos!;
+  }
+
+  Widget pantallaCarga() {
+    return const Scaffold(
+      body: Center(
+        child: CircularProgressIndicator(
+          color: Color(0xFF21452C),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<User?>(
-      stream: FirebaseAuth.instance.authStateChanges(),
+      stream: _estadoAutenticacion,
       builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
+        if (snapshot.connectionState ==
+            ConnectionState.waiting) {
+          return pantallaCarga();
+        }
+
+        if (snapshot.hasError) {
           return const Scaffold(
             body: Center(
-              child: CircularProgressIndicator(
-                color: Color(0xFF21452C),
+              child: Text(
+                'No se pudo comprobar la sesión.',
               ),
             ),
           );
@@ -57,31 +100,29 @@ class PantallaInicial extends StatelessWidget {
         final usuario = snapshot.data;
 
         return FutureBuilder<void>(
-          future: objetivosServicio.cambiarEspacio(usuario?.uid),
+          future: _prepararEspacio(usuario?.uid),
           builder: (context, carga) {
-            if (carga.connectionState == ConnectionState.waiting) {
-              return const Scaffold(
-                body: Center(
-                  child: CircularProgressIndicator(
-                    color: Color(0xFF21452C),
-                  ),
-                ),
-              );
+            if (carga.connectionState ==
+                ConnectionState.waiting) {
+              return pantallaCarga();
             }
 
             if (carga.hasError) {
               return const Scaffold(
                 body: Center(
-                  child: Text('No se pudieron cargar tus datos.'),
+                  child: Text(
+                    'No se pudieron cargar tus datos.',
+                  ),
                 ),
               );
             }
 
             if (usuario != null) {
-  return NavegacionPantalla(
-    uid: usuario.uid,
-  );
-}
+              return NavegacionPantalla(
+                key: ValueKey(usuario.uid),
+                uid: usuario.uid,
+              );
+            }
 
             return const BienvenidaPantalla();
           },

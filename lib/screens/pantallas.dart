@@ -1985,6 +1985,17 @@ class DetalleSustanciaPantalla extends StatelessWidget {
     );
   }
 
+  // Icono alternativo cuando no existe una imagen.
+  Widget iconoAlternativo() {
+    return Center(
+      child: Icon(
+        icono,
+        color: verde,
+        size: 80,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final info = sustanciasData[sustancia];
@@ -2003,18 +2014,27 @@ class DetalleSustanciaPantalla extends StatelessWidget {
     return Marco(
       titulo: info.nombre,
       hijos: [
+        // Ilustración educativa.
         Container(
-          height: 180,
+          width: double.infinity,
+          height: 200,
           decoration: BoxDecoration(
             color: lila,
             borderRadius: BorderRadius.circular(20),
           ),
-          child: Center(
-            child: Icon(
-              icono,
-              color: verde,
-              size: 80,
-            ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: info.imagen != null
+                ? Image.asset(
+                    info.imagen!,
+                    fit: BoxFit.cover,
+                    semanticLabel:
+                        'Ilustración educativa de ${info.nombre}',
+                    errorBuilder: (context, error, stackTrace) {
+                      return iconoAlternativo();
+                    },
+                  )
+                : iconoAlternativo(),
           ),
         ),
 
