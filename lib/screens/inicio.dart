@@ -11,6 +11,36 @@ class InicioPantalla extends StatelessWidget {
     required this.onNavegar,
   });
 
+  Widget indicador(String valor, String titulo) {
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Column(
+          children: [
+            Text(
+              valor,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: verde,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              titulo,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 12,
+                height: 1.3,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final objetivos = objetivosServicio.obtenerObjetivos();
@@ -39,11 +69,14 @@ class InicioPantalla extends StatelessWidget {
               final seguimientos = objetivosServicio
                   .obtenerSeguimientos(objetivoActual.id);
 
-             final diasRegistrados = seguimientos.length;
+              final diasRegistrados = seguimientos.length;
 
               final huboConsumo = seguimientos
-                  .where((s) =>
-                      s.resultado == ResultadoSeguimiento.huboConsumo)
+                  .where(
+                    (s) =>
+                        s.resultado ==
+                        ResultadoSeguimiento.huboConsumo,
+                  )
                   .length;
 
               final avance = objetivosServicio.calcularAvance(
@@ -76,63 +109,31 @@ class InicioPantalla extends StatelessWidget {
                     Text(
                       objetivoActual.sustancia,
                       style: const TextStyle(fontSize: 17),
+                      textAlign: TextAlign.center,
                     ),
 
                     const SizedBox(height: 16),
 
-                    etiqueta('En curso · ${objetivoActual.duracion} días'),
+                    etiqueta(
+                      'En curso · ${objetivoActual.duracion} días',
+                    ),
 
                     const SizedBox(height: 18),
 
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Column(
-                          children: [
-                            Text(
-                              '$diasRegistrados',
-                              style: const TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const Text(
-                              'Días registrados',
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
+                        indicador(
+                          '$diasRegistrados',
+                          'Días registrados',
                         ),
-
-                        Column(
-                          children: [
-                            Text(
-                              '$huboConsumo',
-                              style: const TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const Text(
-                              'Registros de consumo',
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
+                        indicador(
+                          '$huboConsumo',
+                          'Registros de consumo',
                         ),
-
-                        Column(
-                          children: [
-                            Text(
-                              '${(avance * 100).round()}%',
-                              style: const TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const Text(
-                              'Avance',
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
+                        indicador(
+                          '${(avance * 100).round()}%',
+                          'Avance',
                         ),
                       ],
                     ),
@@ -154,7 +155,10 @@ class InicioPantalla extends StatelessWidget {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: verde,
                         foregroundColor: Colors.white,
-                        minimumSize: const Size(double.infinity, 45),
+                        minimumSize: const Size(
+                          double.infinity,
+                          45,
+                        ),
                       ),
                       child: const Text('Ver mi objetivo'),
                     ),
@@ -175,7 +179,9 @@ class InicioPantalla extends StatelessWidget {
                 SizedBox(height: 10),
                 Text(
                   'No tienes objetivos en curso.',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 SizedBox(height: 5),
                 Text(
@@ -198,9 +204,13 @@ class InicioPantalla extends StatelessWidget {
         tarjeta(
           Column(
             children: [
-              Text('Total de objetivos: ${objetivos.length}'),
+              Text(
+                'Total de objetivos: ${objetivos.length}',
+              ),
               const SizedBox(height: 8),
-              Text('En curso: ${objetivosActivos.length}'),
+              Text(
+                'En curso: ${objetivosActivos.length}',
+              ),
               const SizedBox(height: 8),
               Text(
                 'Completados: ${objetivos.where((o) => o.estado == EstadoObjetivo.completado).length}',
@@ -213,6 +223,8 @@ class InicioPantalla extends StatelessWidget {
           ),
         ),
 
+        const SizedBox(height: 12),
+
         const Text(
           'Acciones rápidas',
           style: TextStyle(fontWeight: FontWeight.bold),
@@ -220,32 +232,32 @@ class InicioPantalla extends StatelessWidget {
 
         const SizedBox(height: 12),
 
-InkWell(
-  onTap: () => onNavegar(1),
-  child: item(
-    'Mis objetivos',
-    'Revisar mis metas',
-    Icons.track_changes,
-  ),
-),
+        InkWell(
+          onTap: () => onNavegar(1),
+          child: item(
+            'Mis objetivos',
+            'Revisar mis metas',
+            Icons.track_changes,
+          ),
+        ),
 
-InkWell(
-  onTap: () => onNavegar(2),
-  child: item(
-    'Información',
-    'Conoce las sustancias',
-    Icons.menu_book,
-  ),
-),
+        InkWell(
+          onTap: () => onNavegar(2),
+          child: item(
+            'Información',
+            'Conoce las sustancias',
+            Icons.menu_book,
+          ),
+        ),
 
-InkWell(
-  onTap: () => onNavegar(3),
-  child: item(
-    'Comunidad',
-    'Comparte tu experiencia',
-    Icons.people,
-  ),
-),
+        InkWell(
+          onTap: () => onNavegar(3),
+          child: item(
+            'Comunidad',
+            'Comparte tu experiencia',
+            Icons.people,
+          ),
+        ),
 
         tarjeta(
           const Text(

@@ -28,23 +28,23 @@ class _NavegacionPantallaState extends State<NavegacionPantalla> {
   @override
   Widget build(BuildContext context) {
     final List<Widget> pantallas = [
-  InicioPantalla(
-    key: ValueKey('inicio_${widget.uid}'),
-    onNavegar: _irA,
-  ),
-  ObjetivosPantalla(
-    key: ValueKey('objetivos_${widget.uid}'),
-  ),
-  SustanciasPantalla(
-    key: ValueKey('sustancias_${widget.uid}'),
-  ),
-  ComunidadPantalla(
-    key: ValueKey('comunidad_${widget.uid}'),
-  ),
-  ConfiguracionPantalla(
-    key: ValueKey('configuracion_${widget.uid}'),
-  ),
-];
+      InicioPantalla(
+        key: ValueKey('inicio_${widget.uid}'),
+        onNavegar: _irA,
+      ),
+      ObjetivosPantalla(
+        key: ValueKey('objetivos_${widget.uid}'),
+      ),
+      SustanciasPantalla(
+        key: ValueKey('sustancias_${widget.uid}'),
+      ),
+      ComunidadPantalla(
+        key: ValueKey('comunidad_${widget.uid}'),
+      ),
+      ConfiguracionPantalla(
+        key: ValueKey('configuracion_${widget.uid}'),
+      ),
+    ];
 
     return Scaffold(
       body: IndexedStack(
@@ -55,9 +55,26 @@ class _NavegacionPantallaState extends State<NavegacionPantalla> {
         currentIndex: _indiceActual,
         onTap: _irA,
         type: BottomNavigationBarType.fixed,
+
         backgroundColor: const Color(0xFF21452C),
         selectedItemColor: Colors.white,
         unselectedItemColor: Colors.white60,
+
+        selectedFontSize: 11,
+        unselectedFontSize: 10,
+        iconSize: 24,
+
+        showSelectedLabels: true,
+        showUnselectedLabels: true,
+
+        selectedLabelStyle: const TextStyle(
+          fontWeight: FontWeight.w600,
+        ),
+
+        unselectedLabelStyle: const TextStyle(
+          fontWeight: FontWeight.normal,
+        ),
+
         items: const [
           BottomNavigationBarItem(
             icon: Icon(Icons.home),

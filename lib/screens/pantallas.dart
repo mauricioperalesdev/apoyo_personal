@@ -12,6 +12,8 @@ import '../services/administracion_servicio.dart';
 import 'bienvenida.dart' as bienvenida;
 import 'privacidad.dart';
 import '../data/sustancias_data.dart';
+import '../data/otras_sustancias_data.dart';
+import 'otras_sustancias.dart';
 // COLORES
 const verde = Color(0xFF21452C);
 const lila = Color(0xFFEEEafa);
@@ -1857,10 +1859,16 @@ class SustanciasPantalla extends StatelessWidget {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => DetalleSustanciaPantalla(
-              sustancia: nombre,
-              icono: icono,
-            ),
+            builder: (context) {
+              if (nombre == 'Otras sustancias') {
+                return const OtrasSustanciasPantalla();
+              }
+
+              return DetalleSustanciaPantalla(
+                sustancia: nombre,
+                icono: icono,
+              );
+            },
           ),
         );
       },
@@ -1881,31 +1889,54 @@ class SustanciasPantalla extends StatelessWidget {
             color: Colors.black54,
           ),
         ),
+
         const SizedBox(height: 18),
 
-        categoria(context, 'Alcohol',
-          'Efectos y riesgos para la salud', Icons.local_bar),
+        categoria(
+          context,
+          'Alcohol',
+          'Efectos y riesgos para la salud',
+          Icons.local_bar,
+        ),
 
-        categoria(context, 'Tabaco',
-          'Consecuencias del consumo', Icons.smoking_rooms),
+        categoria(
+          context,
+          'Tabaco',
+          'Consecuencias del consumo',
+          Icons.smoking_rooms,
+        ),
 
-        categoria(context, 'Marihuana',
-          'Información y prevención', Icons.eco),
+        categoria(
+          context,
+          'Marihuana',
+          'Información y prevención',
+          Icons.eco,
+        ),
 
-        categoria(context, 'Cocaína',
-          'Riesgos físicos y psicológicos', Icons.science),
+        categoria(
+          context,
+          'Cocaína',
+          'Riesgos físicos y psicológicos',
+          Icons.science,
+        ),
 
-        categoria(context, 'Metanfetaminas',
-          'Consecuencias y riesgos', Icons.warning_amber),
+        categoria(
+          context,
+          'Metanfetaminas',
+          'Consecuencias y riesgos',
+          Icons.warning_amber,
+        ),
 
-        categoria(context, 'Otras sustancias',
-          'Información y prevención', Icons.medication),
+        categoria(
+          context,
+          'Otras sustancias',
+          'Información y prevención',
+          Icons.medication,
+        ),
       ],
     );
   }
 }
-
-// 11. DETALLE DE SUSTANCIA
 // 11. DETALLE DE SUSTANCIA
 class DetalleSustanciaPantalla extends StatelessWidget {
   final String sustancia;
@@ -1998,8 +2029,8 @@ class DetalleSustanciaPantalla extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final info = sustanciasData[sustancia];
-
+final info = sustanciasData[sustancia] ??
+    otrasSustanciasData[sustancia];
     if (info == null) {
       return Marco(
         titulo: sustancia,
