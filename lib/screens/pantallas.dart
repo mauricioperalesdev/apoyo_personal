@@ -14,6 +14,8 @@ import 'privacidad.dart';
 import '../data/sustancias_data.dart';
 import '../data/otras_sustancias_data.dart';
 import 'otras_sustancias.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../data/fuentes_data.dart';
 // COLORES
 const verde = Color(0xFF21452C);
 const lila = Color(0xFFEEEafa);
@@ -2015,7 +2017,131 @@ class DetalleSustanciaPantalla extends StatelessWidget {
       ),
     );
   }
+  Future<void> abrirFuente(
+    BuildContext context,
+    String fuente,
+  ) async {
+    final enlace = obtenerEnlaceFuente(fuente);
 
+    if (enlace == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Enlace no disponible.'),
+        ),
+      );
+      return;
+    }
+
+    try {
+      final abierto = await launchUrl(
+        Uri.parse(enlace),
+        mode: LaunchMode.externalApplication,
+      );
+
+      if (!abierto && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('No se pudo abrir el enlace.'),
+          ),
+        );
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('No se pudo abrir el navegador.'),
+          ),
+        );
+      }
+    }
+  }
+    Widget seccionFuentes(
+    BuildContext context,
+    List<String> fuentes,
+  ) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: verde.withValues(alpha: 0.2),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(
+                Icons.menu_book_outlined,
+                color: verde,
+              ),
+              SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Fuentes de información',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                    color: verde,
+                  ),
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 12),
+
+          const Text(
+            'Consulta información en sitios oficiales.',
+            style: TextStyle(
+              fontSize: 13,
+              color: Colors.black54,
+            ),
+          ),
+
+          const SizedBox(height: 12),
+
+          ...fuentes.map(
+            (fuente) => Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Material(
+                color: lila,
+                borderRadius: BorderRadius.circular(12),
+                child: ListTile(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  leading: const Icon(
+                    Icons.language,
+                    color: verde,
+                  ),
+                  title: Text(
+                    fuente,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: verde,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  trailing: const Icon(
+                    Icons.open_in_new,
+                    color: verde,
+                    size: 18,
+                  ),
+                  onTap: obtenerEnlaceFuente(fuente) != null
+                      ? () => abrirFuente(context, fuente)
+                      : null,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
   // Icono alternativo cuando no existe una imagen.
   Widget iconoAlternativo() {
     return Center(
@@ -2130,10 +2256,9 @@ final info = sustanciasData[sustancia] ??
           Icons.health_and_safety_outlined,
         ),
 
-        seccion(
-          'Fuentes de información',
+        seccionFuentes(
+          context,
           info.fuentes,
-          Icons.menu_book_outlined,
         ),
 
         const Text(
