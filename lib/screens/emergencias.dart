@@ -196,20 +196,23 @@ class EmergenciasPantalla extends StatelessWidget {
         ),
 
         tarjeta(
-          '¿Qué hacer?',
-          const [
-            'Llama inmediatamente al 911.',
-            'Mantén la calma y sigue las indicaciones '
-                'del personal de emergencias.',
-            'Permanece cerca de la persona si es seguro.',
-            'Informa al personal médico sobre lo ocurrido.',
-            'Si la persona no responde o no respira normalmente, '
-                'comunícalo inmediatamente al operador.',
-            'Solicita ayuda a un adulto de confianza si eres menor.',
-          ],
-          Icons.health_and_safety_outlined,
-          verde,
-        ),
+  '¿Qué hacer?',
+  const [
+    'Llama inmediatamente al 911 ante una sospecha '
+        'de intoxicación grave.',
+    'No esperes a que aparezcan o empeoren los síntomas.',
+    'Comprueba que el lugar sea seguro antes de acercarte.',
+    'Sigue las indicaciones del operador de emergencias.',
+    'Permanece cerca de la persona si es seguro hacerlo.',
+    'Informa al personal médico sobre lo ocurrido.',
+    'Si la persona no responde o no respira normalmente, '
+        'comunícalo inmediatamente al operador.',
+    'Si eres menor de edad, solicita ayuda a una persona '
+        'adulta de confianza sin retrasar la llamada al 911.',
+  ],
+  Icons.health_and_safety_outlined,
+  verde,
+),
 
         tarjeta(
           '¿Qué debes evitar?',

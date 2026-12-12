@@ -2018,6 +2018,8 @@ class DetalleSustanciaPantalla extends StatelessWidget {
       ),
     );
   }
+
+  // Abrir una fuente oficial.
   Future<void> abrirFuente(
     BuildContext context,
     String fuente,
@@ -2056,7 +2058,9 @@ class DetalleSustanciaPantalla extends StatelessWidget {
       }
     }
   }
-    Widget seccionFuentes(
+
+  // Sección de fuentes oficiales.
+  Widget seccionFuentes(
     BuildContext context,
     List<String> fuentes,
   ) {
@@ -2143,6 +2147,7 @@ class DetalleSustanciaPantalla extends StatelessWidget {
       ),
     );
   }
+
   // Icono alternativo cuando no existe una imagen.
   Widget iconoAlternativo() {
     return Center(
@@ -2156,8 +2161,9 @@ class DetalleSustanciaPantalla extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-final info = sustanciasData[sustancia] ??
-    otrasSustanciasData[sustancia];
+    final info = sustanciasData[sustancia] ??
+        otrasSustanciasData[sustancia];
+
     if (info == null) {
       return Marco(
         titulo: sustancia,
@@ -2198,6 +2204,7 @@ final info = sustanciasData[sustancia] ??
 
         const SizedBox(height: 24),
 
+        // Nombre de la sustancia.
         Text(
           info.nombre,
           style: const TextStyle(
@@ -2209,6 +2216,7 @@ final info = sustanciasData[sustancia] ??
 
         const SizedBox(height: 12),
 
+        // Descripción general.
         Text(
           info.descripcion,
           style: const TextStyle(
@@ -2219,18 +2227,56 @@ final info = sustanciasData[sustancia] ??
 
         const SizedBox(height: 24),
 
+        // Aviso preventivo general.
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: lila,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: const Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.info_outline,
+                color: verde,
+              ),
+              SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'Los efectos y riesgos pueden variar según '
+                  'la sustancia y las condiciones de salud de '
+                  'cada persona. Esta información no permite '
+                  'realizar un diagnóstico médico.',
+                  style: TextStyle(
+                    fontSize: 14,
+                    height: 1.5,
+                    color: verde,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        const SizedBox(height: 24),
+
+        // Efectos a corto plazo.
         seccion(
           'Efectos a corto plazo',
           info.efectosCortoPlazo,
           Icons.access_time,
         ),
 
+        // Efectos a largo plazo.
         seccion(
           'Efectos a largo plazo',
           info.efectosLargoPlazo,
           Icons.calendar_month_outlined,
         ),
 
+        // Riesgos para la salud.
         seccion(
           'Riesgos para la salud',
           info.riesgos,
@@ -2238,19 +2284,22 @@ final info = sustanciasData[sustancia] ??
           color: Colors.orange.shade800,
         ),
 
+        // Señales de dependencia.
         seccion(
           'Señales de dependencia',
           info.senalesDependencia,
           Icons.psychology_outlined,
         ),
 
-                seccion(
+        // Señales de emergencia.
+        seccion(
           'Señales de emergencia',
           info.senalesEmergencia,
           Icons.emergency_outlined,
           color: Colors.red.shade700,
         ),
 
+        // Acceso a la pantalla de emergencias.
         SizedBox(
           width: double.infinity,
           child: ElevatedButton.icon(
@@ -2263,7 +2312,9 @@ final info = sustanciasData[sustancia] ??
                 ),
               );
             },
-            icon: const Icon(Icons.emergency_outlined),
+            icon: const Icon(
+              Icons.emergency_outlined,
+            ),
             label: const Text(
               '¿Qué hacer ante una emergencia?',
               textAlign: TextAlign.center,
@@ -2288,17 +2339,20 @@ final info = sustanciasData[sustancia] ??
 
         const SizedBox(height: 20),
 
+        // Recomendaciones preventivas.
         seccion(
           'Recomendaciones',
           info.recomendaciones,
           Icons.health_and_safety_outlined,
         ),
 
+        // Fuentes oficiales.
         seccionFuentes(
           context,
           info.fuentes,
         ),
 
+        // Aviso médico.
         const Text(
           'Esta información tiene fines educativos y '
           'preventivos. No sustituye la atención médica '
@@ -2314,8 +2368,7 @@ final info = sustanciasData[sustancia] ??
       ],
     );
   }
-}
-// 12. COMUNIDAD
+}// 12. COMUNIDAD
 class ComunidadPantalla extends StatefulWidget {
   const ComunidadPantalla({super.key});
 
