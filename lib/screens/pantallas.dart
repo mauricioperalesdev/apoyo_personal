@@ -11,6 +11,7 @@ import '../services/cuenta_servicio.dart';
 import '../services/administracion_servicio.dart';
 import 'bienvenida.dart' as bienvenida;
 import 'privacidad.dart';
+import '../data/sustancias_data.dart';
 // COLORES
 const verde = Color(0xFF21452C);
 const lila = Color(0xFFEEEafa);
@@ -1905,6 +1906,7 @@ class SustanciasPantalla extends StatelessWidget {
 }
 
 // 11. DETALLE DE SUSTANCIA
+// 11. DETALLE DE SUSTANCIA
 class DetalleSustanciaPantalla extends StatelessWidget {
   final String sustancia;
   final IconData icono;
@@ -1915,10 +1917,91 @@ class DetalleSustanciaPantalla extends StatelessWidget {
     this.icono = Icons.local_bar,
   });
 
+  Widget seccion(
+    String titulo,
+    List<String> contenido,
+    IconData iconoSeccion, {
+    Color color = verde,
+  }) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: color.withValues(alpha: 0.2),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(iconoSeccion, color: color),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  titulo,
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                    color: color,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          ...contenido.map(
+            (texto) => Padding(
+              padding: const EdgeInsets.only(bottom: 9),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '•',
+                    style: TextStyle(
+                      color: color,
+                      fontSize: 16,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      texto,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final info = sustanciasData[sustancia];
+
+    if (info == null) {
+      return Marco(
+        titulo: sustancia,
+        hijos: [
+          const Text(
+            'Información no disponible.',
+          ),
+        ],
+      );
+    }
+
     return Marco(
-      titulo: sustancia,
+      titulo: info.nombre,
       hijos: [
         Container(
           height: 180,
@@ -1938,9 +2021,9 @@ class DetalleSustanciaPantalla extends StatelessWidget {
         const SizedBox(height: 24),
 
         Text(
-          sustancia,
+          info.nombre,
           style: const TextStyle(
-            fontSize: 24,
+            fontSize: 26,
             fontWeight: FontWeight.bold,
             color: verde,
           ),
@@ -1948,15 +2031,76 @@ class DetalleSustanciaPantalla extends StatelessWidget {
 
         const SizedBox(height: 12),
 
-        const Text(
-          'Información educativa y preventiva.',
-          style: TextStyle(fontSize: 16),
+        Text(
+          info.descripcion,
+          style: const TextStyle(
+            fontSize: 16,
+            height: 1.5,
+          ),
         ),
+
+        const SizedBox(height: 24),
+
+        seccion(
+          'Efectos a corto plazo',
+          info.efectosCortoPlazo,
+          Icons.access_time,
+        ),
+
+        seccion(
+          'Efectos a largo plazo',
+          info.efectosLargoPlazo,
+          Icons.calendar_month_outlined,
+        ),
+
+        seccion(
+          'Riesgos para la salud',
+          info.riesgos,
+          Icons.warning_amber_rounded,
+          color: Colors.orange.shade800,
+        ),
+
+        seccion(
+          'Señales de dependencia',
+          info.senalesDependencia,
+          Icons.psychology_outlined,
+        ),
+
+        seccion(
+          'Señales de emergencia',
+          info.senalesEmergencia,
+          Icons.emergency_outlined,
+          color: Colors.red.shade700,
+        ),
+
+        seccion(
+          'Recomendaciones',
+          info.recomendaciones,
+          Icons.health_and_safety_outlined,
+        ),
+
+        seccion(
+          'Fuentes de información',
+          info.fuentes,
+          Icons.menu_book_outlined,
+        ),
+
+        const Text(
+          'Esta información tiene fines educativos y '
+          'preventivos. No sustituye la atención médica '
+          'ni el diagnóstico de un profesional de salud.',
+          style: TextStyle(
+            fontSize: 12,
+            color: Colors.black54,
+            height: 1.5,
+          ),
+        ),
+
+        const SizedBox(height: 20),
       ],
     );
   }
 }
-
 // 12. COMUNIDAD
 class ComunidadPantalla extends StatefulWidget {
   const ComunidadPantalla({super.key});
