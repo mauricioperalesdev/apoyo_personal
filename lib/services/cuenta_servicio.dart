@@ -59,7 +59,38 @@ class CuentaServicio {
       );
     }
 
-    // 3. ELIMINAR PERFIL Y DATOS DE PROTECCIÓN
+    // 3. ELIMINAR PUBLICACIONES DEL USUARIO
+
+    final publicaciones = await _firestore
+        .collection('publicaciones_privadas')
+        .where('autorUid', isEqualTo: uid)
+        .get(const GetOptions(source: Source.server));
+
+    for (final documento in publicaciones.docs) {
+      final lote = _firestore.batch();
+
+      final publicacion = _firestore
+          .collection('publicaciones')
+          .doc(documento.id);
+
+      lote.delete(publicacion);
+      lote.delete(documento.reference);
+
+      await lote.commit();
+    }
+
+    // 4. ELIMINAR REPORTES DEL USUARIO
+
+    final reportes = await _firestore
+        .collection('reportes')
+        .where('reportanteUid', isEqualTo: uid)
+        .get(const GetOptions(source: Source.server));
+
+    for (final documento in reportes.docs) {
+      await documento.reference.delete();
+    }
+
+    // 5. ELIMINAR PERFIL Y DATOS DE PROTECCIÓN
 
     final perfil = _firestore
         .collection('usuarios')
@@ -76,13 +107,13 @@ class CuentaServicio {
 
     await lote.commit();
 
-    // 4. ELIMINAR DATOS LOCALES DE LA CUENTA
+    // 6. ELIMINAR DATOS LOCALES DE LA CUENTA
 
     await objetivosServicio.eliminarDatosLocalesDeCuenta(
       uid,
     );
 
-    // 5. ELIMINAR CUENTA DE FIREBASE AUTHENTICATION
+    // 7. ELIMINAR CUENTA DE FIREBASE AUTHENTICATION
 
     await usuario.delete();
   }

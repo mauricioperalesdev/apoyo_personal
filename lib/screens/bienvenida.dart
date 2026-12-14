@@ -11,6 +11,8 @@ class BienvenidaPantalla extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
+        width: double.infinity,
+        height: double.infinity,
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
@@ -26,6 +28,7 @@ class BienvenidaPantalla extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(28),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 const Spacer(),
 
@@ -39,6 +42,7 @@ class BienvenidaPantalla extends StatelessWidget {
 
                 const Text(
                   'Apoyo Personal',
+                  textAlign: TextAlign.center,
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 27,
@@ -48,7 +52,10 @@ class BienvenidaPantalla extends StatelessWidget {
 
                 const Text(
                   'Pequeños pasos, grandes cambios',
-                  style: TextStyle(color: Colors.white70),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.white70,
+                  ),
                 ),
 
                 const Spacer(flex: 3),
@@ -60,21 +67,28 @@ class BienvenidaPantalla extends StatelessWidget {
                       context,
                       MaterialPageRoute(
                         builder: (context) => InicioSesionPantalla(
-onInicioExitoso: () async {
-  final usuario = FirebaseAuth.instance.currentUser;
+                          onInicioExitoso: () async {
+                            final usuario =
+                                FirebaseAuth.instance.currentUser;
 
-  await objetivosServicio.cambiarEspacio(usuario?.uid);
+                            await objetivosServicio.cambiarEspacio(
+                              usuario?.uid,
+                            );
 
-  if (!context.mounted) return;
+                            if (!context.mounted) return;
 
-  Navigator.pushReplacement(
-    context,
-    MaterialPageRoute(
-builder: (context) => NavegacionPantalla(
-  uid: FirebaseAuth.instance.currentUser?.uid,
-),    ),
-  );
-},                        ),
+                            Navigator.pushReplacement(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    NavegacionPantalla(
+                                  uid: FirebaseAuth
+                                      .instance.currentUser?.uid,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
                       ),
                     );
                   },
@@ -90,21 +104,27 @@ builder: (context) => NavegacionPantalla(
                       context,
                       MaterialPageRoute(
                         builder: (context) => RegistroPantalla(
-                        onRegistroExitoso: () async {
-  final usuario = FirebaseAuth.instance.currentUser;
+                          onRegistroExitoso: () async {
+                            final usuario =
+                                FirebaseAuth.instance.currentUser;
 
-  await objetivosServicio.cambiarEspacio(usuario?.uid);
+                            await objetivosServicio.cambiarEspacio(
+                              usuario?.uid,
+                            );
 
-  if (!context.mounted) return;
+                            if (!context.mounted) return;
 
-  Navigator.pushReplacement(
-    context,
-    MaterialPageRoute(
-builder: (context) => NavegacionPantalla(
-  uid: FirebaseAuth.instance.currentUser?.uid,
-),    ),
-  );
-},
+                            Navigator.pushReplacement(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    NavegacionPantalla(
+                                  uid: FirebaseAuth
+                                      .instance.currentUser?.uid,
+                                ),
+                              ),
+                            );
+                          },
                         ),
                       ),
                     );
@@ -127,6 +147,7 @@ builder: (context) => NavegacionPantalla(
                   },
                   child: const Text(
                     'Continuar como invitado',
+                    textAlign: TextAlign.center,
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 16,

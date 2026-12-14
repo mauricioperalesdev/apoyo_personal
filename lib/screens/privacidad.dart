@@ -393,17 +393,12 @@ class PrivacidadPantalla extends StatelessWidget {
             const SizedBox(height: 24),
 
             _seccion(
-  '10. Derechos sobre tus datos personales',
-  'Las personas usuarias tienen derecho a solicitar '
-  'información sobre el tratamiento de sus datos '
-  'personales y, cuando corresponda, ejercer sus '
-  'derechos de acceso, rectificación, cancelación '
-  'y oposición (ARCO).\n\n'
-  'Correo de contacto para solicitudes de privacidad:\n\n'
-  'apoyopersonal.contacto@gmail.com\n\n'
-  'El procedimiento formal de atención de estas '
-  'solicitudes deberá establecerse antes de la '
-  'distribución pública.',
+  '1. Contacto y privacidad',
+  'Apoyo Personal es un proyecto académico '
+  'universitario de carácter educativo y preventivo.\n\n'
+  'Para consultas relacionadas con la aplicación '
+  'o la privacidad de tus datos, puedes escribir a:\n\n'
+  'apoyopersonal.contacto@gmail.com',
 ),
 SizedBox(
   width: double.infinity,
@@ -445,19 +440,20 @@ const Text(
 const SizedBox(height: 24),
 
             _seccion(
-              '2. Información que podemos recopilar',
-              'Dependiendo de las funciones utilizadas, '
-              'la aplicación puede tratar los siguientes datos:\n\n'
-              '• Correo electrónico e identificador de usuario.\n\n'
-              '• Alias del perfil anónimo.\n\n'
-              '• Publicaciones y fechas de publicación.\n\n'
-              '• Reportes y datos necesarios para su revisión.\n\n'
-              '• Objetivos y seguimientos personales almacenados '
-              'localmente en el dispositivo.\n\n'
-              'La autenticación es gestionada mediante Firebase '
-              'Authentication. La aplicación no almacena '
-              'directamente las contraseñas.',
-            ),
+  '2. Información que podemos recopilar',
+  'Dependiendo de las funciones utilizadas, '
+  'la aplicación puede tratar los siguientes datos:\n\n'
+  '• Correo electrónico e identificador de usuario.\n\n'
+  '• Grupo de edad declarado durante el registro.\n\n'
+  '• Alias del perfil anónimo asociado a la cuenta.\n\n'
+  '• Publicaciones, fechas y estados de moderación.\n\n'
+  '• Reportes y estados de revisión.\n\n'
+  '• Objetivos y seguimientos personales almacenados '
+  'localmente en el dispositivo.\n\n'
+  'La autenticación es gestionada mediante Firebase '
+  'Authentication. La aplicación no almacena '
+  'directamente las contraseñas.',
+),
 
             _seccion(
               '3. Información sensible',
@@ -505,36 +501,38 @@ const SizedBox(height: 24),
             ),
 
             _seccion(
-              '7. Comunidad y moderación',
-              'La comunidad busca promover un espacio de '
-              'respeto y apoyo.\n\n'
-              'Las publicaciones están sujetas a revisión '
-              'y pueden ser reportadas cuando incumplan '
-              'las reglas de convivencia.\n\n'
-              'El uso de un alias no garantiza anonimato '
-              'absoluto.\n\n'
-              'No compartas nombres completos, domicilios, '
-              'teléfonos, información médica identificable '
-              'ni otros datos personales.',
-            ),
+  '7. Comunidad y moderación',
+  'Las publicaciones aprobadas pueden ser consultadas '
+  'por cualquier persona, incluso sin una cuenta.\n\n'
+  'Los usuarios registrados pueden crear publicaciones '
+  'y enviar reportes.\n\n'
+  'Todas las publicaciones requieren aprobación previa '
+  'de un administrador adulto responsable.\n\n'
+  'El administrador puede aprobar, rechazar o retirar '
+  'publicaciones.\n\n'
+  'Solo se permite contenido de apoyo y prevención '
+  'apto para todas las edades.\n\n'
+  'No se permite compartir datos personales, promover '
+  'el consumo de sustancias ni publicar instrucciones '
+  'peligrosas.\n\n'
+  'El uso de un alias no garantiza anonimato absoluto.',
+),
 
-            _seccion(
-              '8. Protección de menores de edad',
-              'La información educativa y las herramientas '
-              'personales requieren un enfoque de protección '
-              'especial cuando son utilizadas por menores '
-              'de edad.\n\n'
-              'Actualmente la aplicación no dispone de '
-              'un mecanismo de verificación de edad.\n\n'
-              'La participación en la comunidad está '
-              'destinada a personas mayores de edad, '
-              'aunque esta restricción todavía requiere '
-              'medidas técnicas adicionales.\n\n'
-              'Se recomienda que las personas menores '
-              'de edad cuenten con orientación de sus '
-              'representantes legales o de una persona '
-              'adulta de confianza.',
-            ),
+_seccion(
+  '8. Protección de menores de edad',
+  'La aplicación ofrece información educativa y '
+  'herramientas de prevención y bienestar personal.\n\n'
+  'Durante el registro se solicita una declaración '
+  'del grupo de edad, sin verificar documentalmente '
+  'la identidad de la persona.\n\n'
+  'La comunidad está orientada al apoyo y la prevención, '
+  'con moderación previa y contenido apto para todas '
+  'las edades.\n\n'
+  'No existen comentarios ni mensajes privados.\n\n'
+  'Se recomienda que las personas menores de edad '
+  'cuenten con la orientación de una persona adulta '
+  'de confianza.',
+),
 
             _seccion(
               '9. Conservación y eliminación de datos',

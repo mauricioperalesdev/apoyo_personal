@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../models/objetivo.dart';
 import '../services/objetivos_servicio.dart';
-import 'dart:math';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'crear_publicacion.dart';
 import '../services/comunidad_servicio.dart';
@@ -1009,14 +1007,18 @@ class PerfilAnonimoPantalla extends StatefulWidget {
 class _PerfilAnonimoPantallaState
     extends State<PerfilAnonimoPantalla> {
 
-  final FlutterSecureStorage almacenamiento =
-      const FlutterSecureStorage();
-
   final TextEditingController aliasController =
       TextEditingController();
 
+  final String? _uid =
+      FirebaseAuth.instance.currentUser?.uid;
+
   bool cargando = true;
   bool guardando = false;
+
+  bool get sesionValida =>
+      _uid != null &&
+      FirebaseAuth.instance.currentUser?.uid == _uid;
 
   @override
   void initState() {
@@ -1024,88 +1026,119 @@ class _PerfilAnonimoPantallaState
     cargarAlias();
   }
 
+  // CARGAR ALIAS DE LA CUENTA ACTUAL
+
   Future<void> cargarAlias() async {
-    String? alias = await almacenamiento.read(
-      key: 'alias_comunidad',
-    );
+    try {
+      String alias = '';
 
-    if (alias == null || alias.isEmpty) {
-      alias = 'Persona${Random().nextInt(9000) + 1000}';
+      if (sesionValida) {
+        final documento = await FirebaseFirestore.instance
+            .collection('usuarios')
+            .doc(_uid!)
+            .get(const GetOptions(source: Source.server));
 
-      await almacenamiento.write(
-        key: 'alias_comunidad',
-        value: alias,
+        alias = documento.data()?['alias'] as String? ?? '';
+      }
+
+      if (!mounted) return;
+
+      if (!sesionValida) {
+        setState(() {
+          aliasController.clear();
+          cargando = false;
+        });
+        return;
+      }
+
+      setState(() {
+        aliasController.text = alias;
+        cargando = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        aliasController.clear();
+        cargando = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('No se pudo cargar el perfil.'),
+        ),
       );
     }
+  }
 
-    if (!mounted) return;
+  // GUARDAR ALIAS DE LA CUENTA ACTUAL
+
+  Future<void> guardarAlias() async {
+    if (guardando) return;
+
+    final alias = aliasController.text.trim();
+
+    if (!sesionValida) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Debes iniciar sesión.'),
+        ),
+      );
+      return;
+    }
+
+    if (alias.isEmpty || alias.length > 20) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Escribe un alias de 1 a 20 caracteres.',
+          ),
+        ),
+      );
+      return;
+    }
 
     setState(() {
-      aliasController.text = alias!;
-      cargando = false;
+      guardando = true;
     });
-  }
 
-Future<void> guardarAlias() async {
-  final alias = aliasController.text.trim();
-
-  if (alias.isEmpty) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Escribe un nombre anónimo.'),
-      ),
-    );
-    return;
-  }
-
-  setState(() {
-    guardando = true;
-  });
-
-  try {
-    // Guardar alias en el dispositivo.
-    await almacenamiento.write(
-      key: 'alias_comunidad',
-      value: alias,
-    );
-
-    // Comprobar si existe una cuenta autenticada.
-    final usuario = FirebaseAuth.instance.currentUser;
-
-    // Si tiene cuenta, sincronizar el alias con Firestore.
-    if (usuario != null) {
+    try {
       await FirebaseFirestore.instance
           .collection('usuarios')
-          .doc(usuario.uid)
+          .doc(_uid!)
           .set({
         'alias': alias,
         'actualizadoEn': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
-    }
 
-    if (!mounted) return;
+      if (!mounted || !sesionValida) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Tu perfil se guardó correctamente.'),
-      ),
-    );
-  } catch (e) {
-    if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Tu perfil se guardó correctamente.',
+          ),
+        ),
+      );
+    } catch (e) {
+      if (!mounted || !sesionValida) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('No se pudo guardar el perfil: $e'),
-      ),
-    );
-  } finally {
-    if (mounted) {
-      setState(() {
-        guardando = false;
-      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'No se pudo guardar el perfil.',
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          guardando = false;
+        });
+      }
     }
   }
-}
+
   @override
   void dispose() {
     aliasController.dispose();
@@ -1155,6 +1188,7 @@ Future<void> guardarAlias() async {
 
           TextField(
             controller: aliasController,
+            enabled: !guardando && sesionValida,
             maxLength: 20,
             decoration: InputDecoration(
               prefixIcon: const Icon(Icons.person_outline),
@@ -1169,9 +1203,9 @@ Future<void> guardarAlias() async {
 
           tarjeta(
             const Text(
-              'Este nombre no mostrará tu identidad real '
-              'y te permitirá participar de forma anónima '
-              'en la comunidad.',
+              'Utiliza un alias que no revele tu identidad. '
+              'Evita incluir tu nombre real, teléfono, '
+              'correo u otros datos personales.',
               style: TextStyle(fontSize: 12),
             ),
           ),
@@ -1181,7 +1215,9 @@ Future<void> guardarAlias() async {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: guardando ? null : guardarAlias,
+              onPressed: guardando || !sesionValida
+                  ? null
+                  : guardarAlias,
               style: ElevatedButton.styleFrom(
                 backgroundColor: verde,
                 foregroundColor: Colors.white,
@@ -2557,106 +2593,10 @@ class ComunidadPantalla extends StatefulWidget {
 class _ComunidadPantallaState extends State<ComunidadPantalla> {
   int pestanaSeleccionada = 0;
 
-Future<bool> comprobarAccesoComunidad() async {
-  return ProteccionServicio().puedeAccederComunidad();
-}
-
-Widget _accesoRestringido() {
-  return Marco(
-    titulo: 'Comunidad',
-    nav: true,
-    hijos: [
-      const SizedBox(height: 30),
-
-      const Icon(
-        Icons.shield_outlined,
-        size: 85,
-        color: verde,
-      ),
-
-      const SizedBox(height: 20),
-
-      const Text(
-        'Comunidad temporalmente restringida',
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          fontSize: 21,
-          fontWeight: FontWeight.bold,
-          color: verde,
-        ),
-      ),
-
-      const SizedBox(height: 16),
-
-      Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: lila,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: const Column(
-          children: [
-            Text(
-              'Tu seguridad es importante',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-
-            SizedBox(height: 12),
-
-            Text(
-              'Estamos implementando medidas de protección '
-              'para garantizar un espacio seguro y responsable.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 14,
-                height: 1.5,
-              ),
-            ),
-
-            SizedBox(height: 16),
-
-            Text(
-              'Puedes continuar utilizando tus objetivos '
-              'personales, el seguimiento diario y toda '
-              'la información educativa.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 13,
-                height: 1.5,
-              ),
-            ),
-          ],
-        ),
-      ),
-    ],
-  );
-}
-
 @override
 Widget build(BuildContext context) {
-  return FutureBuilder<bool>(
-    future: comprobarAccesoComunidad(),
-    builder: (context, snapshot) {
-      if (snapshot.connectionState == ConnectionState.waiting) {
-        return const Center(
-          child: CircularProgressIndicator(),
-        );
-      }
-
-      if (snapshot.data != true) {
-        return _accesoRestringido();
-      }
-
-      return _contenidoComunidad(context);
-    },
-  );
+  return _contenidoComunidad(context);
 }
-
 Widget _contenidoComunidad(BuildContext context) {
   final usuario = FirebaseAuth.instance.currentUser;
 
@@ -3026,8 +2966,24 @@ class PublicacionPantalla extends StatelessWidget {
 
 // 14. CONFIGURACIÓN
 // 14. CONFIGURACIÓN
-class ConfiguracionPantalla extends StatelessWidget {
+class ConfiguracionPantalla extends StatefulWidget {
   const ConfiguracionPantalla({super.key});
+
+  @override
+  State<ConfiguracionPantalla> createState() =>
+      _ConfiguracionPantallaState();
+}
+
+class _ConfiguracionPantallaState
+    extends State<ConfiguracionPantalla> {
+
+  late Future<bool> _permisoAdministrador;
+
+  @override
+  void initState() {
+    super.initState();
+    _permisoAdministrador = esCuentaAdministradora();
+  }
 
   Future<void> _cerrarSesion(BuildContext context) async {
     try {
@@ -3139,7 +3095,7 @@ class ConfiguracionPantalla extends StatelessWidget {
         
 
         FutureBuilder<bool>(
-          future: esCuentaAdministradora(),
+future: _permisoAdministrador,
           builder: (context, snapshot) {
             if (snapshot.connectionState ==
                 ConnectionState.waiting) {
@@ -3572,7 +3528,9 @@ class AdministracionPantalla extends StatelessWidget {
       ],
     );
   }
-}class RevisionPublicacionPantalla extends StatelessWidget {
+}
+
+class RevisionPublicacionPantalla extends StatelessWidget {
   final String publicacionId;
 
   const RevisionPublicacionPantalla({
@@ -3633,6 +3591,19 @@ class AdministracionPantalla extends StatelessWidget {
                 ),
 
                 const SizedBox(height: 16),
+
+                const Text(
+                  'Aprueba únicamente contenido de apoyo y '
+                  'prevención apto para todas las edades, '
+                  'sin promoción del consumo, instrucciones '
+                  'peligrosas ni información personal.',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: Colors.grey,
+                  ),
+                ),
+
+                const SizedBox(height: 12),
 
                 ElevatedButton(
                   onPressed: estado == 'aprobada'
