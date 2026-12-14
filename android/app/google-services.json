@@ -1,32 +1,13 @@
 {
   "project_info": {
-    "project_number": "571207328888",
-    "project_id": "apoyo-personal",
-    "storage_bucket": "apoyo-personal.firebasestorage.app"
+    "project_number": "936825965968",
+    "project_id": "apoyo-personal-v2-66921",
+    "storage_bucket": "apoyo-personal-v2-66921.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:571207328888:android:dc41bdbf69246cc585798d",
-        "android_client_info": {
-          "package_name": "com.apoyopersonal.app"
-        }
-      },
-      "oauth_client": [],
-      "api_key": [
-        {
-          "current_key": "AIzaSyD2ROzKKeHKHSVV_N8Hgo_wJgfadURFeqA"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": []
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:571207328888:android:3df62ee2fc43679e85798d",
+        "mobilesdk_app_id": "1:936825965968:android:2a92e692ac26f8b450f715",
         "android_client_info": {
           "package_name": "com.apoyopersonal.app.v2"
         }
@@ -34,26 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyD2ROzKKeHKHSVV_N8Hgo_wJgfadURFeqA"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": []
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:571207328888:android:79ac929bbd26ddda85798d",
-        "android_client_info": {
-          "package_name": "com.example.apoyo_personal"
-        }
-      },
-      "oauth_client": [],
-      "api_key": [
-        {
-          "current_key": "AIzaSyD2ROzKKeHKHSVV_N8Hgo_wJgfadURFeqA"
+          "current_key": "AIzaSyDTRIdOvFcU1lxY73n4dVp_IkfAgNkLjLA"
         }
       ],
       "services": {

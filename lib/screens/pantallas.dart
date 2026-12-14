@@ -17,6 +17,7 @@ import 'otras_sustancias.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../data/fuentes_data.dart';
 import 'emergencias.dart';
+import '../services/proteccion_servicio.dart';
 // COLORES
 const verde = Color(0xFF21452C);
 const lila = Color(0xFFEEEafa);
@@ -570,6 +571,7 @@ class _RegistroPantallaState extends State<RegistroPantalla> {
   final _confirmarController = TextEditingController();
 
   bool _cargando = false;
+  String? _grupoEdad;
 
   @override
   void dispose() {
@@ -579,8 +581,15 @@ class _RegistroPantallaState extends State<RegistroPantalla> {
     super.dispose();
   }
 
+  // REGISTRAR USUARIO
   Future<void> _registrar() async {
-    if (!_formKey.currentState!.validate()) {
+    if (_cargando || !_formKey.currentState!.validate()) {
+      return;
+    }
+
+    final grupoEdad = _grupoEdad;
+
+    if (grupoEdad == null) {
       return;
     }
 
@@ -589,14 +598,21 @@ class _RegistroPantallaState extends State<RegistroPantalla> {
     });
 
     try {
+      // Crear cuenta en Firebase Authentication.
       await FirebaseAuth.instance.createUserWithEmailAndPassword(
         email: _correoController.text.trim(),
         password: _contrasenaController.text,
       );
 
+      // Guardar declaración de edad en Firestore.
+      await ProteccionServicio().guardarDeclaracionEdad(
+        grupoEdad,
+      );
+
       if (!mounted) return;
 
-widget.onRegistroExitoso?.call();
+      widget.onRegistroExitoso?.call();
+
     } on FirebaseAuthException catch (e) {
       String mensaje;
 
@@ -604,15 +620,19 @@ widget.onRegistroExitoso?.call();
         case 'email-already-in-use':
           mensaje = 'Este correo ya está registrado.';
           break;
+
         case 'invalid-email':
           mensaje = 'El correo electrónico no es válido.';
           break;
+
         case 'weak-password':
           mensaje = 'La contraseña es demasiado débil.';
           break;
+
         case 'network-request-failed':
           mensaje = 'Revisa tu conexión a internet.';
           break;
+
         default:
           mensaje = 'No se pudo crear la cuenta. Inténtalo nuevamente.';
       }
@@ -620,16 +640,23 @@ widget.onRegistroExitoso?.call();
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(mensaje)),
+        SnackBar(
+          content: Text(mensaje),
+        ),
       );
+
     } catch (e) {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Ocurrió un error inesperado.'),
+          content: Text(
+            'No se pudo completar el registro. '
+            'El acceso a la comunidad permanecerá restringido.',
+          ),
         ),
       );
+
     } finally {
       if (mounted) {
         setState(() {
@@ -639,6 +666,7 @@ widget.onRegistroExitoso?.call();
     }
   }
 
+  // CAMPOS DEL FORMULARIO
   Widget _campoRegistro({
     required String titulo,
     required String sugerencia,
@@ -660,25 +688,39 @@ widget.onRegistroExitoso?.call();
               fontSize: 12,
             ),
           ),
+
           const SizedBox(height: 6),
+
           Container(
             decoration: BoxDecoration(
               color: Colors.white,
-              border: Border.all(color: const Color(0xFFE5E6E8)),
+              border: Border.all(
+                color: const Color(0xFFE5E6E8),
+              ),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Row(
               children: [
                 const SizedBox(width: 12),
-                Icon(icono, size: 16, color: Colors.grey),
+
+                Icon(
+                  icono,
+                  size: 16,
+                  color: Colors.grey,
+                ),
+
                 const SizedBox(width: 10),
+
                 Expanded(
                   child: TextFormField(
                     controller: controller,
                     obscureText: ocultar,
                     keyboardType: tipo,
                     validator: validar,
-                    style: const TextStyle(fontSize: 13),
+                    enabled: !_cargando,
+                    style: const TextStyle(
+                      fontSize: 13,
+                    ),
                     decoration: InputDecoration(
                       hintText: sugerencia,
                       hintStyle: const TextStyle(
@@ -693,6 +735,7 @@ widget.onRegistroExitoso?.call();
                     ),
                   ),
                 ),
+
                 const SizedBox(width: 12),
               ],
             ),
@@ -702,6 +745,127 @@ widget.onRegistroExitoso?.call();
     );
   }
 
+  // SELECTOR DE GRUPO DE EDAD
+  Widget _selectorEdad() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Grupo de edad',
+          style: TextStyle(
+            fontWeight: FontWeight.w600,
+            fontSize: 12,
+          ),
+        ),
+
+        const SizedBox(height: 8),
+
+        DropdownButtonFormField<String>(
+          initialValue: _grupoEdad,
+          isExpanded: true,
+          decoration: InputDecoration(
+            prefixIcon: const Icon(
+              Icons.person_outline,
+              color: Colors.grey,
+            ),
+            filled: true,
+            fillColor: Colors.white,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(
+                color: Color(0xFFE5E6E8),
+              ),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(
+                color: Color(0xFF21452C),
+              ),
+            ),
+          ),
+
+          hint: const Text(
+            'Selecciona tu grupo de edad',
+            style: TextStyle(
+              fontSize: 13,
+            ),
+          ),
+
+          items: const [
+            DropdownMenuItem(
+              value: 'menor',
+              child: Text('Menor de 18 años'),
+            ),
+            DropdownMenuItem(
+              value: 'adulto',
+              child: Text('18 años o más'),
+            ),
+          ],
+
+          onChanged: _cargando
+              ? null
+              : (valor) {
+                  setState(() {
+                    _grupoEdad = valor;
+                  });
+                },
+
+          validator: (valor) {
+            if (valor == null) {
+              return 'Selecciona tu grupo de edad';
+            }
+
+            return null;
+          },
+        ),
+
+        const SizedBox(height: 12),
+
+        // AVISO DE PROTECCIÓN
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: const Color(0xFFEEEafa),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: const Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.shield_outlined,
+                color: Color(0xFF21452C),
+                size: 22,
+              ),
+
+              SizedBox(width: 10),
+
+              Expanded(
+                child: Text(
+                  'La información sobre tu edad se utiliza '
+                  'para aplicar medidas de protección y '
+                  'seguridad. No solicitamos tu fecha de '
+                  'nacimiento ni documentos de identidad.',
+                  style: TextStyle(
+                    fontSize: 12,
+                    height: 1.5,
+                    color: Colors.black87,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        const SizedBox(height: 20),
+      ],
+    );
+  }
+
+  // INTERFAZ DE REGISTRO
   @override
   Widget build(BuildContext context) {
     return Marco(
@@ -709,14 +873,21 @@ widget.onRegistroExitoso?.call();
       hijos: [
         const Text(
           'Comienza tu proceso',
-          style: TextStyle(color: Colors.grey),
+          style: TextStyle(
+            color: Colors.grey,
+          ),
         ),
+
         const SizedBox(height: 30),
 
         Form(
           key: _formKey,
           child: Column(
             children: [
+              // GRUPO DE EDAD
+              _selectorEdad(),
+
+              // CORREO ELECTRÓNICO
               _campoRegistro(
                 titulo: 'Correo electrónico',
                 sugerencia: 'tu@correo.com',
@@ -738,6 +909,7 @@ widget.onRegistroExitoso?.call();
                 },
               ),
 
+              // CONTRASEÑA
               _campoRegistro(
                 titulo: 'Contraseña',
                 sugerencia: 'Mínimo 6 caracteres',
@@ -757,6 +929,7 @@ widget.onRegistroExitoso?.call();
                 },
               ),
 
+              // CONFIRMAR CONTRASEÑA
               _campoRegistro(
                 titulo: 'Confirmar contraseña',
                 sugerencia: 'Repite tu contraseña',
@@ -781,11 +954,14 @@ widget.onRegistroExitoso?.call();
 
         const SizedBox(height: 20),
 
+        // BOTÓN DE REGISTRO
         GestureDetector(
           onTap: _cargando ? null : _registrar,
           child: Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 15),
+            padding: const EdgeInsets.symmetric(
+              vertical: 15,
+            ),
             decoration: BoxDecoration(
               color: const Color(0xFF21452C),
               borderRadius: BorderRadius.circular(10),
@@ -812,7 +988,9 @@ widget.onRegistroExitoso?.call();
         const Center(
           child: Text(
             '¿Ya tienes cuenta? Iniciar sesión',
-            style: TextStyle(fontSize: 12),
+            style: TextStyle(
+              fontSize: 12,
+            ),
           ),
         ),
       ],
@@ -2379,9 +2557,108 @@ class ComunidadPantalla extends StatefulWidget {
 class _ComunidadPantallaState extends State<ComunidadPantalla> {
   int pestanaSeleccionada = 0;
 
-  @override
-  Widget build(BuildContext context) {
-    final usuario = FirebaseAuth.instance.currentUser;
+Future<bool> comprobarAccesoComunidad() async {
+  return ProteccionServicio().puedeAccederComunidad();
+}
+
+Widget _accesoRestringido() {
+  return Marco(
+    titulo: 'Comunidad',
+    nav: true,
+    hijos: [
+      const SizedBox(height: 30),
+
+      const Icon(
+        Icons.shield_outlined,
+        size: 85,
+        color: verde,
+      ),
+
+      const SizedBox(height: 20),
+
+      const Text(
+        'Comunidad temporalmente restringida',
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontSize: 21,
+          fontWeight: FontWeight.bold,
+          color: verde,
+        ),
+      ),
+
+      const SizedBox(height: 16),
+
+      Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: lila,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: const Column(
+          children: [
+            Text(
+              'Tu seguridad es importante',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            SizedBox(height: 12),
+
+            Text(
+              'Estamos implementando medidas de protección '
+              'para garantizar un espacio seguro y responsable.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 14,
+                height: 1.5,
+              ),
+            ),
+
+            SizedBox(height: 16),
+
+            Text(
+              'Puedes continuar utilizando tus objetivos '
+              'personales, el seguimiento diario y toda '
+              'la información educativa.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 13,
+                height: 1.5,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
+}
+
+@override
+Widget build(BuildContext context) {
+  return FutureBuilder<bool>(
+    future: comprobarAccesoComunidad(),
+    builder: (context, snapshot) {
+      if (snapshot.connectionState == ConnectionState.waiting) {
+        return const Center(
+          child: CircularProgressIndicator(),
+        );
+      }
+
+      if (snapshot.data != true) {
+        return _accesoRestringido();
+      }
+
+      return _contenidoComunidad(context);
+    },
+  );
+}
+
+Widget _contenidoComunidad(BuildContext context) {
+  final usuario = FirebaseAuth.instance.currentUser;
 
     return Marco(
       titulo: 'Comunidad',

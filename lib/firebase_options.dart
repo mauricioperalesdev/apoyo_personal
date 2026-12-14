@@ -5,30 +5,26 @@ import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, kIsWeb, TargetPlatform;
 
 class DefaultFirebaseOptions {
-  static FirebaseOptions get currentPlatform {
-    if (kIsWeb) {
-      return web;
-    }
-    switch (defaultTargetPlatform) {
-      case TargetPlatform.android:
-        return android;
-      case TargetPlatform.iOS:
-        return ios;
-      case TargetPlatform.macOS:
-        return macos;
-      case TargetPlatform.windows:
-        return windows;
-      case TargetPlatform.linux:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for linux - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
-      default:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions are not supported for this platform.',
-        );
-    }
+ static FirebaseOptions get currentPlatform {
+  // Apoyo Personal V2 solamente está configurado para Android.
+  if (kIsWeb ||
+      defaultTargetPlatform != TargetPlatform.android) {
+    throw UnsupportedError(
+      'Apoyo Personal V2 actualmente solo está '
+      'disponible para Android.',
+    );
   }
+
+  // Comprobar que Firebase corresponde a la V2.
+  if (android.projectId != 'apoyo-personal-v2-66921') {
+    throw StateError(
+      'La configuración de Firebase no corresponde '
+      'a Apoyo Personal V2.',
+    );
+  }
+
+  return android;
+}
 
   static const FirebaseOptions web = FirebaseOptions(
     apiKey: 'AIzaSyDOXyJO2L1KXiKTsY0ckfFbex9TIFgEmfs',
@@ -41,11 +37,11 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyD2ROzKKeHKHSVV_N8Hgo_wJgfadURFeqA',
-    appId: '1:571207328888:android:3df62ee2fc43679e85798d',
-    messagingSenderId: '571207328888',
-    projectId: 'apoyo-personal',
-    storageBucket: 'apoyo-personal.firebasestorage.app',
+    apiKey: 'AIzaSyDTRIdOvFcU1lxY73n4dVp_IkfAgNkLjLA',
+    appId: '1:936825965968:android:2a92e692ac26f8b450f715',
+    messagingSenderId: '936825965968',
+    projectId: 'apoyo-personal-v2-66921',
+    storageBucket: 'apoyo-personal-v2-66921.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
