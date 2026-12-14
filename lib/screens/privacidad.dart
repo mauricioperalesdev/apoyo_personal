@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'emergencias.dart';
 
 class PrivacidadPantalla extends StatelessWidget {
@@ -7,6 +8,44 @@ class PrivacidadPantalla extends StatelessWidget {
   static const Color verde = Color(0xFF21452C);
   static const Color fondo = Color(0xFFF8F8F5);
   static const Color lila = Color(0xFFEEEafa);
+  Future<void> abrirCorreo(BuildContext context) async {
+  final Uri correo = Uri(
+    scheme: 'mailto',
+    path: 'apoyopersonal.contacto@gmail.com',
+    query: 'subject=${Uri.encodeComponent(
+      'Contacto - Apoyo Personal',
+    )}',
+  );
+
+  try {
+    final abierto = await launchUrl(
+      correo,
+      mode: LaunchMode.externalApplication,
+    );
+
+    if (!abierto && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'No se pudo abrir el correo electrónico. '
+            'Puedes escribirnos a '
+            'apoyopersonal.contacto@gmail.com',
+          ),
+        ),
+      );
+    }
+  } catch (_) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'No se encontró una aplicación de correo disponible.',
+          ),
+        ),
+      );
+    }
+  }
+}
 
   @override
   Widget build(BuildContext context) {
@@ -354,15 +393,56 @@ class PrivacidadPantalla extends StatelessWidget {
             const SizedBox(height: 24),
 
             _seccion(
-              '1. Responsabilidad y contacto',
-              'Apoyo Personal es un proyecto académico de '
-              'desarrollo de software.\n\n'
-              'La identificación formal del responsable '
-              'del tratamiento de datos personales y el '
-              'medio de contacto para solicitudes de privacidad '
-              'deberán establecerse antes de su distribución '
-              'pública.',
-            ),
+  '10. Derechos sobre tus datos personales',
+  'Las personas usuarias tienen derecho a solicitar '
+  'información sobre el tratamiento de sus datos '
+  'personales y, cuando corresponda, ejercer sus '
+  'derechos de acceso, rectificación, cancelación '
+  'y oposición (ARCO).\n\n'
+  'Correo de contacto para solicitudes de privacidad:\n\n'
+  'apoyopersonal.contacto@gmail.com\n\n'
+  'El procedimiento formal de atención de estas '
+  'solicitudes deberá establecerse antes de la '
+  'distribución pública.',
+),
+SizedBox(
+  width: double.infinity,
+  child: ElevatedButton.icon(
+    onPressed: () => abrirCorreo(context),
+    icon: const Icon(Icons.email_outlined),
+    label: const Text(
+      'Contactar con Apoyo Personal',
+      textAlign: TextAlign.center,
+    ),
+    style: ElevatedButton.styleFrom(
+      backgroundColor: verde,
+      foregroundColor: Colors.white,
+      padding: const EdgeInsets.symmetric(
+        vertical: 16,
+        horizontal: 12,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+    ),
+  ),
+),
+
+const SizedBox(height: 12),
+
+const Text(
+  'Este correo está destinado a consultas, soporte técnico '
+  'y solicitudes de privacidad. No es un servicio de '
+  'atención médica ni de emergencias. Evita enviar '
+  'información médica sensible o contraseñas.',
+  style: TextStyle(
+    fontSize: 13,
+    height: 1.5,
+    color: Colors.black54,
+  ),
+),
+
+const SizedBox(height: 24),
 
             _seccion(
               '2. Información que podemos recopilar',
