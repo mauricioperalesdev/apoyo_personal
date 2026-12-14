@@ -80,11 +80,11 @@ const Map<String, SustanciaInfo> sustanciasData = {
     ],
 
     fuentes: [
-      'Organización Mundial de la Salud (OMS).',
-      'MedlinePlus.',
-      'Instituto Nacional sobre el Abuso del Alcohol '
-          'y el Alcoholismo (NIAAA).',
-    ],
+  'OMS - Alcohol y riesgos para la salud.',
+  'MedlinePlus.',
+  'Instituto Nacional sobre el Abuso del Alcohol '
+      'y el Alcoholismo (NIAAA).',
+],
   ),
   'Tabaco': SustanciaInfo(
     nombre: 'Tabaco',
@@ -139,11 +139,11 @@ const Map<String, SustanciaInfo> sustanciasData = {
     ],
 
     fuentes: [
-      'Organización Mundial de la Salud (OMS).',
-      'MedlinePlus.',
-      'Centros para el Control y la Prevención '
-          'de Enfermedades (CDC).',
-    ],
+  'OMS - Tabaco y nicotina.',
+  'MedlinePlus.',
+  'Centros para el Control y la Prevención '
+      'de Enfermedades (CDC).',
+],
   ),
   'Marihuana': SustanciaInfo(
     nombre: 'Marihuana',
